@@ -51,3 +51,23 @@ def test_past_slots_excluded() -> None:
     slots = generate_slots([wh], [], target, now=now)
     assert all(s >= now for s in slots)
     assert datetime(2030, 1, 2, 9, 0, tzinfo=UTC) not in slots
+
+
+def test_generate_slots_with_naive_booking_start_at() -> None:
+    """SQLite returns naive datetimes; overlapping check must not raise."""
+    from datetime import date, time
+
+    from app.models import Booking, WorkingHours
+
+    day = date(2030, 1, 7)  # Monday
+    wh = WorkingHours(
+        master_id=1, weekday=0, start_time=time(9, 0), end_time=time(12, 0),
+        slot_duration_minutes=60,
+    )
+    booking = Booking(
+        master_id=1, client_name="A", client_contact="@a",
+        start_at=datetime(2030, 1, 7, 9, 0),  # naive, as SQLite returns it
+        duration_minutes=60, status="active",
+    )
+    slots = generate_slots([wh], [booking], day, now=datetime(2029, 1, 1, tzinfo=UTC))
+    assert [s.hour for s in slots] == [10, 11]

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Панель мастера — Booking Service</title>
+    <link rel="stylesheet" href="/static/style.css?v=4" />
+  </head>
+  <body>
+    <header class="bar">
+      <div class="bar-in">
+        <a class="logo" href="/"><i>B</i><span>Booking Service</span></a>
+        <nav class="links">
+          <a href="/">Клиент</a>
+          <a href="/master">Мастер</a>
+          <a href="/docs" target="_blank" rel="noopener">API</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="hero">
+        <h1>Панель мастера</h1>
+        <p>Расписание своих записей: смотрите день или неделю, переносите и отменяйте.</p>
+      </section>
+
+      <section class="panel">
+        <div class="head">
+          <h2>Мастер</h2>
+          <span class="mini" id="master-hint"></span>
+        </div>
+        <div class="actions">
+          <span class="sel">
+            <select id="master-select" aria-label="Мастер"></select>
+          </span>
+          <span class="seg">
+            <button type="button" class="btn on" id="mode-day">День</button>
+            <button type="button" class="btn" id="mode-week">Неделя</button>
+          </span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="daybar">
+          <div>
+            <div class="t" id="range-title">—</div>
+            <div class="s" id="range-sub"></div>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn" id="prev">‹</button>
+            <button type="button" class="btn" id="today">сегодня</button>
+            <button type="button" class="btn" id="next">›</button>
+          </div>
+        </div>
+
+        <div id="schedule"></div>
+        <p class="empty" id="empty" hidden>На этот период записей нет.</p>
+      </section>
+
+      <section class="panel">
+        <div class="head">
+          <h2>Рабочие часы</h2>
+          <span class="mini" id="hours-meta"></span>
+        </div>
+        <ul class="list" id="hours-list"></ul>
+        <p class="empty" id="hours-empty" hidden>Рабочие часы не заданы.</p>
+
+        <form id="hours-form" class="form" style="margin-top: 14px">
+          <div class="row">
+            <div class="f">
+              <label for="h-weekday">День недели</label>
+              <span class="sel" style="display: block">
+                <select id="h-weekday" style="width: 100%"></select>
+              </span>
+            </div>
+            <div class="f">
+              <label for="h-duration">Слот, мин</label>
+              <input id="h-duration" type="number" min="5" max="600" step="5" value="60" />
+            </div>
+          </div>
+          <div class="row">
+            <div class="f">
+              <label for="h-start">Начало</label>
+              <input id="h-start" type="time" value="09:00" />
+            </div>
+            <div class="f">
+              <label for="h-end">Конец</label>
+              <input id="h-end" type="time" value="18:00" />
+            </div>
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn btn-accent" id="h-add">Добавить часы</button>
+            <span class="hint">Часы задаются в UTC</span>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <footer class="foot">Booking Service · панель мастера</footer>
+
+    <script src="/static/master.js?v=4"></script>
+  </body>
+</html>

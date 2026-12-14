@@ -46,6 +46,12 @@ class BookingCreate(BaseModel):
     start_at: datetime
 
 
+class BookingUpdate(BaseModel):
+    """Move a booking to a new start time."""
+
+    start_at: datetime
+
+
 class BookingOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Запись онлайн — Booking Service</title>
+    <link rel="stylesheet" href="/static/style.css?v=3" />
+  </head>
+  <body>
+    <header class="bar">
+      <div class="bar-in">
+        <a class="logo" href="/"><i>B</i><span>Booking Service</span></a>
+        <nav class="links">
+          <a href="/docs" target="_blank" rel="noopener">API</a>
+          <a href="/health" target="_blank" rel="noopener">Статус</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="hero">
+        <h1>Запись онлайн</h1>
+        <p>
+          Выберите мастера и удобное время. Слоты считаются на бэкенде,
+          все даты и время — в UTC.
+        </p>
+      </section>
+
+      <!-- Мастер -->
+      <section class="panel">
+        <div class="head">
+          <h2>Мастер</h2>
+          <span class="mini" id="master-hint"></span>
+        </div>
+        <div class="actions">
+          <span class="sel">
+            <select id="master-select" aria-label="Мастер"></select>
+          </span>
+          <button type="button" class="btn" id="reload">Обновить</button>
+        </div>
+      </section>
+
+      <!-- Планировщик -->
+      <section class="panel">
+        <div class="daybar">
+          <div>
+            <div class="t" id="day-title">—</div>
+            <div class="s" id="day-sub"></div>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn" id="prev-week">‹ неделя</button>
+            <button type="button" class="btn" id="next-week">неделя ›</button>
+          </div>
+        </div>
+
+        <div class="strip" id="strip"></div>
+
+        <div class="grid" id="grid"></div>
+        <p class="empty" id="empty" hidden></p>
+
+        <div class="legend">
+          <span><i class="free"></i>свободно</span>
+          <span><i class="busy"></i>занято</span>
+          <span><i class="on"></i>выбрано</span>
+        </div>
+      </section>
+
+      <!-- Форма -->
+      <section class="panel">
+        <div class="head">
+          <h2>Ваши данные</h2>
+        </div>
+        <form id="form" class="form" novalidate>
+          <div class="row">
+            <div class="f">
+              <label for="name">Имя</label>
+              <input id="name" type="text" maxlength="255" placeholder="Как к вам обращаться" autocomplete="name" />
+            </div>
+            <div class="f">
+              <label for="contact">Телефон или Telegram</label>
+              <input id="contact" type="text" maxlength="255" placeholder="+7 900 000-00-00 или @username" autocomplete="tel" />
+            </div>
+          </div>
+
+          <div class="picked">
+            <span>Выбранное время</span>
+            <span class="none" id="picked">не выбрано</span>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="btn btn-accent" id="submit" disabled>Записаться</button>
+            <span class="hint" id="hint">Выберите слот выше</span>
+          </div>
+        </form>
+      </section>
+
+      <!-- Записи -->
+      <section class="panel">
+        <div class="head">
+          <h2>Записи на этот день</h2>
+          <span class="mini" id="bookings-meta"></span>
+        </div>
+        <ul class="list" id="bookings"></ul>
+        <p class="empty" id="bookings-empty" hidden>Записей нет.</p>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <footer class="foot">Booking Service · FastAPI · защита от двойной записи</footer>
+
+    <script src="/static/app.js?v=3"></script>
+  </body>
+</html>

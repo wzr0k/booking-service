@@ -12,3 +12,8 @@ htmlcov/
 build/
 dist/
 .DS_Store
+
+# local demo artifacts
+demo.db
+demo_seed.py
+uvicorn.log

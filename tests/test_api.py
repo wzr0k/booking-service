@@ -80,3 +80,94 @@ async def test_list_bookings_for_master(client: AsyncClient) -> None:
 
 async def test_send_message_noop_without_token() -> None:
     assert await send_message("123", "hello") is False
+
+
+async def test_list_masters(client: AsyncClient) -> None:
+    r = await client.get("/api/v1/masters")
+    assert r.status_code == 200
+
+    created = await client.post("/api/v1/masters", json={"name": "API Master"})
+    assert created.status_code == 201
+
+    r = await client.get("/api/v1/masters")
+    names = [m["name"] for m in r.json()]
+    assert "API Master" in names
+
+
+async def test_working_hours_endpoints(client: AsyncClient) -> None:
+    master = await client.post("/api/v1/masters", json={"name": "Hours Master"})
+    mid = master.json()["id"]
+
+    created = await client.post(
+        f"/api/v1/masters/{mid}/hours",
+        json=[
+            {
+                "weekday": 0,
+                "start_time": "09:00:00",
+                "end_time": "18:00:00",
+                "slot_duration_minutes": 60,
+            }
+        ],
+    )
+    assert created.status_code == 201
+    hid = created.json()[0]["id"]
+
+    listed = await client.get(f"/api/v1/masters/{mid}/hours")
+    assert listed.status_code == 200
+    assert len(listed.json()) == 1
+
+    deleted = await client.delete(f"/api/v1/masters/{mid}/hours/{hid}")
+    assert deleted.status_code == 204
+
+    r = await client.get(f"/api/v1/masters/{mid}/hours")
+    assert r.json() == []
+    again = await client.delete(f"/api/v1/masters/{mid}/hours/{hid}")
+    assert again.status_code == 404
+
+
+async def test_bookings_range_and_reschedule(client: AsyncClient) -> None:
+    mid = await _create_master(client)
+
+    day = (datetime.now(UTC) + timedelta(days=2)).date()
+    first = f"{day.isoformat()}T09:00:00Z"
+    second = f"{day.isoformat()}T10:00:00Z"
+
+    created = await client.post(
+        "/api/v1/bookings",
+        json={
+            "master_id": mid,
+            "client_name": "Range Client",
+            "client_contact": "@range",
+            "start_at": first,
+        },
+    )
+    assert created.status_code == 201
+    bid = created.json()["id"]
+
+    nxt = (day + timedelta(days=1)).isoformat()
+    res = await client.get(
+        f"/api/v1/bookings/masters/{mid}/bookings/range",
+        params={"date_from": day.isoformat(), "date_to": nxt},
+    )
+    assert res.status_code == 200
+    assert [b["id"] for b in res.json()] == [bid]
+
+    moved = await client.patch(f"/api/v1/bookings/{bid}", json={"start_at": second})
+    assert moved.status_code == 200
+    assert moved.json()["start_at"].startswith(second[:19])
+
+    other = await client.post(
+        "/api/v1/bookings",
+        json={
+            "master_id": mid,
+            "client_name": "Other",
+            "client_contact": "@other",
+            "start_at": first,
+        },
+    )
+    assert other.status_code == 201
+
+    conflict = await client.patch(
+        f"/api/v1/bookings/{other.json()['id']}", json={"start_at": second}
+    )
+    assert conflict.status_code == 409

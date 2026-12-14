@@ -9,6 +9,17 @@ def _combine(day: date_type, t: time) -> datetime:
     return datetime(day.year, day.month, day.day, t.hour, t.minute, t.second, tzinfo=UTC)
 
 
+def _as_utc(dt: datetime) -> datetime:
+    """Normalize a datetime to timezone-aware UTC.
+
+    PostgreSQL returns aware timestamps for DateTime(timezone=True), but SQLite
+    (tests and the local demo) returns naive ones, which breaks comparisons.
+    """
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=UTC)
+    return dt.astimezone(UTC)
+
+
 def generate_slots(
     working_hours: Iterable[WorkingHours],
     bookings: Iterable[Booking],
@@ -22,9 +33,7 @@ def generate_slots(
     * Drop slots that overlap an active booking.
     * Drop slots in the past (relative to now UTC).
     """
-    now = now or datetime.now(UTC)
-    if now.tzinfo is None:
-        now = now.replace(tzinfo=UTC)
+    now = _as_utc(now) if now else datetime.now(UTC)
 
     weekday = target_date.weekday()
     relevant = [wh for wh in working_hours if wh.weekday == weekday]
@@ -49,8 +58,8 @@ def generate_slots(
 
             # A slot is busy if it overlaps any active booking.
             overlaps = any(
-                b.start_at < slot_end
-                and b.start_at + timedelta(minutes=b.duration_minutes) > slot_start
+                _as_utc(b.start_at) < slot_end
+                and _as_utc(b.start_at) + timedelta(minutes=b.duration_minutes) > slot_start
                 for b in active
             )
             if overlaps:
@@ -66,8 +75,7 @@ def slot_matches_working_hours(
     working_hours: Iterable[WorkingHours], start_at: datetime
 ) -> WorkingHours | None:
     """Return the WorkingHours entry that contains the slot start, or None."""
-    if start_at.tzinfo is None:
-        start_at = start_at.replace(tzinfo=UTC)
+    start_at = _as_utc(start_at)
     weekday = start_at.weekday()
     slot_time = start_at.timetz().replace(tzinfo=None)
     for wh in working_hours:
